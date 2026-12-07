@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeutrinoScope — QNX Neutrino 8.0 Host Diagnostics &amp; Codelab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">NS</div>
+        <div>
+          <h1>NeutrinoScope</h1>
+          <p>Zero-Dependency QNX Neutrino 8.0 (SDP 8.0) Host Diagnostics &amp; Interactive Codelab</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="badge badge-ok">QNX SDP 8.0</span>
+        <span class="badge badge-accent">Client-Side Binary .kev + SARIF 2.1.0</span>
+        <a class="badge" href="https://github.com/wwwaang3/neutrinoscope-qnx8" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="kev">1. Binary .kev Trace Analyzer</button>
+      <button class="tab-btn" data-tab="ifs">2. mkifs .build &amp; SARIF Linter</button>
+      <button class="tab-btn" data-tab="codelab">3. QNX 8.0 Diagnostics Codelab</button>
+    </nav>
+
+    <!-- TAB 1: BINARY .KEV TRACE ANALYZER -->
+    <section id="tab-kev" class="tab-panel active">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Binary QNX <code>tracelogger</code> <code>.kev</code> Trace Inspector</h2>
+            <p class="panel-subtitle">Parses real binary <code>TRACE_HEADER_BEGIN</code> + <code>syspage</code> + 16-byte <code>traceevent_t</code> records directly in the browser.</p>
+          </div>
+          <div class="controls-row" id="kev-preset-buttons"></div>
+        </div>
+
+        <div class="dropzone" id="kev-dropzone">
+          <span id="kev-fixture-summary">Loading fixture...</span>
+          <div class="controls-row">
+            <label class="btn" for="kev-file-input">Upload Local .kev</label>
+            <input id="kev-file-input" type="file" accept=".kev,.bin" hidden />
+            <button class="btn" id="kev-download-btn">Download Active .kev</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="kev-alert-area"></div>
+      <div class="kpi-grid" id="kev-kpis"></div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">Multi-Core RTOS Thread &amp; ISR Timeline</h3>
+            <p class="panel-subtitle">Dispatch slices across cores (<code>RUNNING</code>, <code>ISR</code>, and highlighted <code>PRIORITY INVERSION</code> windows).</p>
+          </div>
+          <span class="badge" id="kev-clock-badge">100 MHz ClockCycles</span>
+        </div>
+        <div class="svg-wrap" id="kev-timeline-wrap"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Thread Scheduling &amp; CPU Share</h3>
+          </div>
+          <div class="table-scroll" id="kev-threads-table"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">IPC Wait-For Graph &amp; ISR Telemetry</h3>
+          </div>
+          <div id="kev-deadlock-svg-wrap" style="margin-bottom: 12px;"></div>
+          <div class="table-scroll" id="kev-isr-table"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Binary <code>TRACE_HEADER</code> Metadata</h3>
+          <span class="badge" id="kev-raw-count-badge"></span>
+        </div>
+        <pre class="code-block" id="kev-raw-header"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 2: MKIFS .BUILD & SARIF LINTER -->
+    <section id="tab-ifs" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">QNX 8.0 <code>mkifs</code> <code>.build</code> Analyzer &amp; SARIF 2.1.0 Generator</h2>
+            <p class="panel-subtitle">Flags QNX 7.x <code>io-pkt</code> legacy breakage, missing <code>secpol</code>, <code>0777</code>/setuid modes, missing <code>procnto-smp-instr</code>, duplicate destinations, and dangling links.</p>
+          </div>
+          <div class="controls-row" id="ifs-preset-buttons"></div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="panel-header" style="margin-bottom: 8px;">
+              <strong>Editable <code>.build</code> Manifest</strong>
+              <div class="controls-row">
+                <button class="btn btn-primary" id="ifs-run-btn">Run QNX 8.0 Lint</button>
+                <button class="btn" id="ifs-sarif-btn">Download SARIF 2.1.0</button>
+              </div>
+            </div>
+            <textarea class="editor-area" id="ifs-editor" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <div class="panel-header" style="margin-bottom: 8px;">
+              <strong>Diagnostic Findings</strong>
+              <span class="badge" id="ifs-summary-badge">Ready</span>
+            </div>
+            <div class="table-scroll" id="ifs-results-table"></div>
+            <div style="margin-top: 12px;">
+              <strong style="font-size: 0.84rem; color: var(--text-muted);">Equivalent Host CLI Command:</strong>
+              <pre class="code-block" id="ifs-cli-cmd"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INTERACTIVE CODELAB -->
+    <section id="tab-codelab" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Hands-On Codelab: Auditing QNX 8.0 Images &amp; RTOS Traces on Your Host</h2>
+            <p class="panel-subtitle">Synchronized with <code>CODELAB.md</code> — migrate from QNX 7.x to SDP 8.0, capture <code>.kev</code> traces, and fix priority inversion.</p>
+          </div>
+          <span class="badge badge-ok" id="codelab-progress-badge">Step 1 / 4</span>
+        </div>
+
+        <div class="codelab-grid">
+          <div class="codelab-nav" id="codelab-nav"></div>
+          <div class="panel" style="margin-bottom: 0; background: var(--bg-panel);" id="codelab-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>NeutrinoScope — MIT Licensed Host Diagnostics for QNX Neutrino 8.0 (SDP 8.0)</span>
+      <span>Built with zero-dependency Go 1.27 + client-side WebAssembly-free binary analysis</span>
+    </footer>
+  </div>
+
+  <script src="fixtures.js"></script>
+  <script src="kev-parser.js"></script>
+  <script src="ifs-linter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

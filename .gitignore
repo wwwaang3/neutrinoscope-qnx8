@@ -1,0 +1,5 @@
+/neutrinoscope
+/neutrinoscope.exe
+*.sarif
+examples/*/build/
+.DS_Store

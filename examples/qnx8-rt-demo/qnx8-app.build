@@ -1,0 +1,50 @@
+# QNX Neutrino 8.0 Boot Image Buildfile for qnx8_rt_demo (AArch64le QEMU / Target)
+[virtual=aarch64le,raw] .bootstrap = {
+    startup-qemu-virt -v
+    PATH=/proc/boot:/bin:/usr/bin
+    LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib
+    procnto-smp-instr -v
+}
+
+[+script] .script = {
+    PATH=/proc/boot
+    display_msg "Booting QNX 8.0 NeutrinoScope RT Demo Image"
+
+    # Load QNX 8.0 compiled security policy before launching services
+    secpolpush /etc/system/config/secpol.bin
+
+    # Serial console & modular QNX 8.0 io-sock networking stack
+    devc-pl011 -e -F -b115200 0x09000000^2,33
+    waitfor /dev/ser1
+    reopen /dev/ser1
+
+    # Start io-sock under reduced privilege / security type
+    on -u 100:100 io-sock -m pci -o config=/etc/io-sock.conf
+
+    # Capture kernel trace buffer to /tmp/rt_demo.kev
+    tracelogger -n 1 -s 4 -d /tmp/rt_demo.kev &
+
+    # Launch real-time demo with non-root ability type
+    on -u 200:200 /proc/boot/qnx8_rt_demo
+}
+
+[type=link] /bin/sh=/proc/boot/ksh
+[type=link] /usr/lib/ldqnx-64.so.2=/proc/boot/libc.so.6
+
+[perms=0644]
+libc.so.6
+libm.so.3
+/etc/system/config/secpol.bin=secpol.bin
+/etc/io-sock.conf = {
+    net.inet.tcp.rfc1323=1
+}
+
+[perms=0755]
+devc-pl011
+io-sock
+ksh
+on
+secpolpush
+tracelogger
+waitfor
+[uid=200 gid=200 perms=0755] /proc/boot/qnx8_rt_demo=build/qnx8-aarch64le/qnx8_rt_demo

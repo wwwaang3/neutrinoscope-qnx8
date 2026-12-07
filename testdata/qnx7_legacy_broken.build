@@ -1,0 +1,25 @@
+# Broken QNX 7.x -> QNX 8.0 Migration Buildfile (intentional test fixture)
+[virtual=aarch64le,raw] .bootstrap = {
+    startup-imx8mq-evk -v
+    procnto-smp -v
+}
+
+[+script] .script = {
+    display_msg "Booting Unmigrated Image"
+    io-pkt-v6-hc -d imx8 fec0
+    devc-serimx8 -e
+    tracelogger -n 1 -s 4 -d /tmp/trace.kev &
+    chmod 0777 /tmp
+}
+
+[type=link] /bin/sh=/proc/boot/missing_shell
+
+[perms=0777]
+/proc/boot/lidar_fusion=bin/lidar_fusion
+/proc/boot/lidar_fusion=bin/lidar_fusion_v2
+
+[perms=0755]
+io-pkt-v6-hc
+npm-tcpip.so
+devc-serimx8
+tracelogger

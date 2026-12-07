@@ -1,0 +1,38 @@
+# Clean QNX Neutrino 8.0 (SDP 8.0) Boot Image Buildfile
+[virtual=aarch64le,raw] .bootstrap = {
+    startup-imx8mq-evk -v
+    PATH=/proc/boot:/bin:/usr/bin
+    LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib
+    procnto-smp-instr -v
+}
+
+[+script] .script = {
+    PATH=/proc/boot
+    display_msg "Starting QNX 8.0 Secure Robotics Image"
+    secpolpush /etc/system/config/secpol.bin
+
+    devc-serimx8 -e -F 0x30860000^2,58
+    waitfor /dev/ser1
+    reopen /dev/ser1
+
+    on -u 100:100 io-sock -m pci -m devs-em
+    tracelogger -n 1 -s 5 -d /tmp/trace.kev &
+    on -u 200:200 /proc/boot/lidar_fusion
+}
+
+[type=link] /bin/sh=/proc/boot/ksh
+
+[perms=0644]
+libc.so
+libm.so
+/etc/system/config/secpol.bin=secpol.bin
+
+[perms=0755]
+devc-serimx8
+io-sock
+ksh
+on
+secpolpush
+tracelogger
+waitfor
+[uid=200 gid=200 perms=0755] /proc/boot/lidar_fusion=bin/lidar_fusion

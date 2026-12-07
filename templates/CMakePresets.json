@@ -1,0 +1,25 @@
+{
+  "version": 4,
+  "configurePresets": [
+    {
+      "name": "qnx8-aarch64le-release",
+      "displayName": "QNX SDP 8.0 AArch64le Release",
+      "description": "Cross-compile for QNX Neutrino 8.0 aarch64le using qcc/q++",
+      "binaryDir": "${sourceDir}/build/qnx8-aarch64le",
+      "toolchainFile": "${sourceDir}/../../templates/qnx8-aarch64le.toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    },
+    {
+      "name": "qnx8-x86_64-release",
+      "displayName": "QNX SDP 8.0 x86_64 Release",
+      "description": "Cross-compile for QNX Neutrino 8.0 x86_64 (QEMU / IPC target)",
+      "binaryDir": "${sourceDir}/build/qnx8-x86_64",
+      "toolchainFile": "${sourceDir}/../../templates/qnx8-x86_64.toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    }
+  ]
+}
